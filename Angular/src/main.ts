@@ -1,10 +1,13 @@
-import { provideZoneChangeDetection } from "@angular/core";
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import config from 'devextreme/core/config';
-import { AppModule } from './app/app.module';
+import { AppComponent } from './app/app.component';
 import { licenseKey } from './devextreme-license';
 
 config({ licenseKey });
 
-platformBrowserDynamic().bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()], })
-  .catch((err) => console.error(err));
+bootstrapApplication(AppComponent, {
+  providers: [
+    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { hasBackdrop: false } },
+  ],
+}).catch((err) => console.error(err));

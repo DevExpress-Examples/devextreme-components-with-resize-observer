@@ -1,4 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { MatTabsModule } from '@angular/material/tabs';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxDrawerModule,
+  DxChartModule,
+  DxHtmlEditorModule,
+  DxToolbarModule,
+  DxListModule,
+} from 'devextreme-angular';
 
 import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import type { DxChartTypes } from 'devextreme-angular/ui/chart';
@@ -13,14 +23,22 @@ import {
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    DxButtonModule,
+    DxDataGridModule,
+    DxDrawerModule,
+    DxChartModule,
+    DxHtmlEditorModule,
+    DxToolbarModule,
+    DxListModule,
+    MatTabsModule,
+  ],
   providers: [TestDataService, ObserverService],
 })
 export class AppComponent {
   title = 'Angular';
 
-  isDrawerOpened = false;
+  isDrawerOpened = signal(false);
 
   headerSizeValues: (boolean | number)[] = [false, 1, 2, 3, 4, 5];
 
@@ -48,24 +66,19 @@ export class AppComponent {
   buttonProperties: DxButtonTypes.Properties = {
     icon: 'menu',
     onClick: (): void => {
-      this.isDrawerOpened = !this.isDrawerOpened;
+      this.isDrawerOpened.update((value) => !value);
     },
   };
 
-  navigation: List[];
+  private readonly service = inject(TestDataService);
 
-  dataSource: Order[];
+  navigation: List[] = this.service.getNavigationItems();
 
-  populationData: Population[];
+  dataSource: Order[] = this.service.getOrders();
 
-  helper: ObserverHelper;
+  populationData: Population[] = this.service.getPopulationData();
 
-  constructor(service: TestDataService, observerService: ObserverService) {
-    this.navigation = service.getNavigationItems();
-    this.dataSource = service.getOrders();
-    this.populationData = service.getPopulationData();
-    this.helper = observerService.getInstance();
-  }
+  helper: ObserverHelper = inject(ObserverService).getInstance();
 
   onDataGridInitialized({ component, element }: DxDataGridTypes.InitializedEvent): void {
     if (!element || !component) return;
