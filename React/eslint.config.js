@@ -32,6 +32,7 @@ export default [
     rules: {
       'react/react-in-jsx-scope': 'off',
       'import/extensions': 'off',
+      'import/prefer-default-export': 'off',
       'import/no-extraneous-dependencies': ['error', {
         devDependencies: [
           '**/vitest.config.ts',
